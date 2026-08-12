@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+
+<title>GORBATOVSCHI'S GAME</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent;
+}
+
+html,body{
+    margin:0;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    background:#111;
+    font-family:Arial,sans-serif;
+    touch-action:none;
+}
+
+body{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+#game{
+    position:relative;
+    width:min(100vw,1100px);
+    height:min(100vh,650px);
+    overflow:hidden;
+    background:#b9a58c;
+    border:4px solid #222;
+}
+
+/* =========================
+   CASA
+========================= */
+
+#room{
+    position:absolute;
+    inset:0;
+    overflow:hidden;
+
+    background:
+    linear-gradient(
+        90deg,
+        rgba(0,0,0,.18),
+        transparent 20%,
+        transparent 80%,
+        rgba(0,0,0,.18)
+    ),
+    repeating-linear-gradient(
+        90deg,
+        #d6c3a8 0px,
+        #d6c3a8 80px,
+        #cdb99e 81px,
+        #cdb99e 82px
+    );
+}
+
+/* podeaua */
+
+#floor{
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:0;
+    height:30%;
+    background:
+    repeating-linear-gradient(
+        0deg,
+        #8b5a36 0px,
+        #8b5a36 35px,
+        #704527 36px,
+        #704527 39px
+    );
+
+    box-shadow:
+    inset 0 10px 25px rgba(0,0,0,.35);
+}
+
+/* covor */
+
+#rug{
+    position:absolute;
+    width:55%;
+    height:25%;
+    left:23%;
+    bottom:4%;
+    border-radius:50%;
+    background:
+    radial-gradient(
+        ellipse,
+        #b42f2f,
+        #782020 70%,
+        #491414
+    );
+    border:8px solid #d2a65c;
+    box-shadow:0 8px 15px rgba(0,0,0,.35);
+}
+
+/* fereastra */
+
+#window{
+    position:absolute;
+    width:180px;
+    height:150px;
+    top:45px;
+    right:12%;
+    background:
+    linear-gradient(
+        135deg,
+        #5ca4d6,
+        #c8eaff
+    );
+    border:12px solid #6b4329;
+    box-shadow:
+    0 8px 15px rgba(0,0,0,.3);
+}
+
+#window:before{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:0;
+    bottom:0;
+    width:8px;
+    background:#6b4329;
+}
+
+#window:after{
+    content:"";
+    position:absolute;
+    top:50%;
+    left:0;
+    right:0;
+    height:8px;
+    background:#6b4329;
+}
+
+/* canapea */
+
+#sofa{
+    position:absolute;
+    width:240px;
+    height:100px;
+    left:5%;
+    bottom:23%;
+    background:#704c38;
+    border-radius:20px 20px 10px 10px;
+    box-shadow:0 12px 15px rgba(0,0,0,.35);
+}
+
+#sofa:before{
+    content:"";
+    position:absolute;
+    left:15px;
+    right:15px;
+    top:-45px;
+    height:70px;
+    background:#80583f;
+    border-radius:20px;
+}
+
+/* masa */
+
+#table{
+    position:absolute;
+    width:170px;
+    height:55px;
+    right:6%;
+    bottom:29%;
+    background:#75472a;
+    border-radius:50%;
+    box-shadow:0 10px 12px rgba(0,0,0,.35);
+}
+
+#table:after{
+    content:"";
+    position:absolute;
+    width:25px;
+    height:100px;
+    left:72px;
+    top:40px;
+    background:#56331e;
+}
+
+/* umbre */
+
+.shadow{
+    position:absolute;
+    background:rgba(0,0,0,.15);
+    filter:blur(12px);
+    border-radius:50%;
+}
+
+/* =========================
+   INTRO
+========================= */
+
+#intro{
+    position:absolute;
+    inset:0;
+    z-index:100;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    text-align:center;
+    color:white;
+
+    background:
+    linear-gradient(
+        rgba(0,0,0,.55),
+        rgba(0,0,0,.8)
+    );
+}
+
+#intro h1{
+    font-size:clamp(35px,7vw,70px);
+    margin:0;
+    color:#00ff88;
+    text-shadow:
+    0 0 10px #00ff88,
+    0 0 30px #00ff88;
+}
+
+#intro h2{
+    font-size:clamp(18px,4vw,30px);
+}
+
+#intro p{
+    max-width:600px;
+    padding:0 20px;
+}
+
+button{
+    border:0;
+    border-radius:12px;
+    padding:15px 35px;
+    font-size:20px;
+    font-weight:bold;
+    cursor:pointer;
+    background:#00c965;
+    color:white;
+    box-shadow:0 0 18px #00c965;
+}
+
+button:active{
+    transform:scale(.95);
+}
+
+/* =========================
+   HUD
+========================= */
+
+#hud{
+    position:absolute;
+    left:10px;
+    top:10px;
+    z-index:30;
+    background:rgba(0,0,0,.7);
+    color:white;
+    padding:9px 12px;
+    border-radius:10px;
+    font-size:16px;
+    font-weight:bold;
+}
+
+/* =========================
+   PERSONAJE
+========================= */
+
+.character{
+    position:absolute;
+    width:75px;
+    height:75px;
+    z-index:20;
+}
+
+.character svg{
+    width:100%;
+    height:100%;
+    overflow:visible;
+}
+
+/* =========================
+   MONEDA
+========================= */
+
+.coin{
+    position:absolute;
+    width:27px;
+    height:27px;
+    border-radius:50%;
+    background:#ffd21a;
+    border:3px solid #d99400;
+    box-shadow:0 0 15px gold;
+    z-index:10;
+    animation:coinSpin 1s linear infinite;
+}
+
+.coin:after{
+    content:"★";
+    position:absolute;
+    left:4px;
+    top:0;
+    color:#9b6700;
+}
+
+@keyframes coinSpin{
+    50%{
+        transform:scaleX(.35);
+    }
+}
+
+/* =========================
+   JOYSTICK TELEFON
+========================= */
+
+#mobileControls{
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:10px;
+    z-index:40;
+    display:none;
+    pointer-events:none;
+}
+
+#joystick{
+    position:relative;
+    margin-left:20px;
+    width:130px;
+    height:130px;
+    border-radius:50%;
+    background:rgba(255,255,255,.18);
+    border:3px solid rgba(255,255,255,.4);
+    pointer-events:auto;
+}
+
+#stick{
+    position:absolute;
+    width:55px;
+    height:55px;
+    left:37px;
+    top:37px;
+    border-radius:50%;
+    background:rgba(0,255,136,.8);
+    border:3px solid white;
+}
+
+#soundButton{
+    position:absolute;
+    right:20px;
+    bottom:35px;
+    width:65px;
+    height:65px;
+    padding:0;
+    border-radius:50%;
+    font-size:25px;
+    pointer-events:auto;
+}
+
+/* =========================
+   OVERLAY
+========================= */
+
+.overlay{
+    position:absolute;
+    inset:0;
+    z-index:80;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    text-align:center;
+    color:white;
+    background:rgba(0,0,0,.9);
+    padding:20px;
+}
+
+.overlay h1{
+    font-size:clamp(35px,8vw,60px);
+}
+
+#gameOver h1{
+    color:#ff3333;
+}
+
+#levelComplete h1{
+    color:#00ff88;
+}
+
+#victory h1{
+    color:gold;
+}
+
+.overlay p{
+    font-size:20px;
+    max-width:700px;
+}
+
+/* =========================
+   LOVIT
+========================= */
+
+.hit{
+    animation:hit .15s infinite;
+}
+
+@keyframes hit{
+    50%{
+        opacity:.2;
+    }
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media(max-width:700px){
+
+    #game{
+        width:100vw;
+        height:100vh;
+        border:0;
+        border-radius:0;
+    }
+
+    #mobileControls{
+        display:block;
+    }
+
+    #instructions{
+        display:none;
+    }
+
+    #window{
+        width:120px;
+        height:100px;
+    }
+
+    #sofa{
+        width:170px;
+    }
+
+    #table{
+        width:120px;
+    }
+
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+    <div id="room">
+
+        <div id="window"></div>
+
+        <div id="sofa"></div>
+
+        <div id="table"></div>
+
+        <div id="floor"></div>
+
+        <div id="rug"></div>
+
+    </div>
+
+
+    <!-- INTRO -->
+
+    <div id="intro">
+
+        <h1>GORBATOVSCHI'S GAME</h1>
+
+        <h2>THE GREAT CHASE</h2>
+
+        <p>
+            Fugi prin casă, adună toate monedele
+            și scapă de motan!
+        </p>
+
+        <p>
+            PC: WASD / SĂGEȚI<br>
+            Telefon: joystick
+        </p>
+
+        <button onclick="startGame()">
+            JOACĂ
+        </button>
+
+    </div>
+
+
+    <!-- HUD -->
+
+    <div id="hud"></div>
+
+
+    <!-- JERRY ORIGINAL STIL CARTOON -->
+
+    <div id="player" class="character">
+
+        <svg viewBox="0 0 100 100">
+
+            <path
+                d="M28 73 Q5 82 15 94 Q25 100 34 85"
+                fill="none"
+                stroke="#7b422d"
+                stroke-width="6"
+                stroke-linecap="round"
+            />
+
+            <ellipse
+                cx="53"
+                cy="63"
+                rx="27"
+                ry="23"
+                fill="#9b593c"
+            />
+
+            <ellipse
+                cx="59"
+                cy="68"
+                rx="15"
+                ry="13"
+                fill="#d98d61"
+            />
+
+            <circle
+                cx="35"
+                cy="31"
+                r="16"
+                fill="#9b593c"
+            />
+
+            <circle
+                cx="35"
+                cy="31"
+                r="9"
+                fill="#e7a17d"
+            />
+
+            <ellipse
+                cx="53"
+                cy="40"
+                rx="25"
+                ry="23"
+                fill="#9b593c"
+            />
+
+            <ellipse
+                cx="72"
+                cy="46"
+                rx="14"
+                ry="11"
+                fill="#d98d61"
+            />
+
+            <circle
+                cx="82"
+                cy="43"
+                r="4"
+                fill="#35201a"
+            />
+
+            <circle
+                cx="61"
+                cy="35"
+                r="4"
+                fill="#111"
+            />
+
+            <circle
+                cx="62"
+                cy="34"
+                r="1.5"
+                fill="white"
+            />
+
+            <path
+                d="M73 49 L91 46
+                   M73 52 L92 53
+                   M72 55 L89 60"
+                stroke="white"
+                stroke-width="1.5"
+                fill="none"
+            />
+
+            <ellipse
+                cx="64"
+                cy="84"
+                rx="10"
+                ry="6"
+                fill="#75402c"
+            />
+
+        </svg>
+
+    </div>
+
+
+    <!-- MOTAN ORIGINAL STIL CARTOON -->
+
+    <div id="enemy" class="character">
+
+        <svg viewBox="0 0 100 100">
+
+            <path
+                d="M70 72 Q98 78 92 48"
+                fill="none"
+                stroke="#4f5965"
+                stroke-width="9"
+                stroke-linecap="round"
+            />
+
+            <ellipse
+                cx="51"
+                cy="62"
+                rx="29"
+                ry="25"
+                fill="#58636e"
+            />
+
+            <ellipse
+                cx="57"
+                cy="67"
+                rx="17"
+                ry="15"
+                fill="#aeb4b9"
+            />
+
+            <circle
+                cx="45"
+                cy="39"
+                r="27"
+                fill="#58636e"
+            />
+
+            <path
+                d="M25 23 L29 4 L43 21 Z"
+                fill="#58636e"
+            />
+
+            <path
+                d="M49 20 L64 4 L66 27 Z"
+                fill="#58636e"
+            />
+
+            <path
+                d="M29 19 L31 10 L38 20 Z"
+                fill="#d4868e"
+            />
+
+            <path
+                d="M54 19 L63 10 L63 22 Z"
+                fill="#d4868e"
+            />
+
+            <ellipse
+                cx="27"
+                cy="45"
+                rx="13"
+                ry="11"
+                fill="#c3c6c9"
+            />
+
+            <path
+                d="M17 42 Q23 38 29 42 Q23 48 17 42"
+                fill="#333"
+            />
+
+            <ellipse
+                cx="39"
+                cy="34"
+                rx="5"
+                ry="7"
+                fill="#f5d33d"
+            />
+
+            <ellipse
+                cx="57"
+                cy="34"
+                rx="5"
+                ry="7"
+                fill="#f5d33d"
+            />
+
+            <ellipse
+                cx="40"
+                cy="35"
+                rx="2"
+                ry="5"
+                fill="#111"
+            />
+
+            <ellipse
+                cx="56"
+                cy="35"
+                rx="2"
+                ry="5"
+                fill="#111"
+            />
+
+            <path
+                d="M20 50 Q28 57 37 50"
+                stroke="#222"
+                stroke-width="2"
+                fill="none"
+            />
+
+            <path
+                d="M25 48 L5 43
+                   M25 52 L4 54
+                   M26 55 L8 63"
+                stroke="white"
+                stroke-width="1.5"
+                fill="none"
+            />
+
+            <ellipse
+                cx="40"
+                cy="86"
+                rx="11"
+                ry="6"
+                fill="#424b54"
+            />
+
+            <ellipse
+                cx="66"
+                cy="85"
+                rx="11"
+                ry="6"
+                fill="#424b54"
+            />
+
+        </svg>
+
+    </div>
+
+
+    <!-- CONTROALE TELEFON -->
+
+    <div id="mobileControls">
+
+        <div id="joystick">
+
+            <div id="stick"></div>
+
+        </div>
+
+        <button
+            id="soundButton"
+            onclick="toggleSound()">
+            🔊
+        </button>
+
+    </div>
+
+
+    <!-- GAME OVER -->
+
+    <div id="gameOver" class="overlay">
+
+        <h1>GAME OVER</h1>
+
+        <p id="gameOverText"></p>
+
+        <button onclick="restartLevel()">
+            ÎNCEARCĂ DIN NOU
+        </button>
+
+    </div>
+
+
+    <!-- NIVEL -->
+
+    <div id="levelComplete" class="overlay">
+
+        <h1>NIVEL COMPLET! 🎉</h1>
+
+        <p id="compliment"></p>
+
+        <p id="nextLevelText"></p>
+
+        <button onclick="nextLevel()">
+            URMĂTORUL NIVEL
+        </button>
+
+    </div>
+
+
+    <!-- VICTORIE -->
+
+    <div id="victory" class="overlay">
+
+        <h1>🏆 VICTORIE! 🏆</h1>
+
+        <p>
+            Ai terminat toate cele 100 de niveluri!
+        </p>
+
+        <p>
+            Ești campionul GORBATOVSCHI'S GAME!
+        </p>
+
+        <button onclick="location.reload()">
+            JOACĂ DIN NOU
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* =====================================
+   ELEMENTE
+===================================== */
+
+const game =
+document.getElementById("game");
+
+const player =
+document.getElementById("player");
+
+const enemy =
+document.getElementById("enemy");
+
+const hud =
+document.getElementById("hud");
+
+const intro =
+document.getElementById("intro");
+
+const gameOver =
+document.getElementById("gameOver");
+
+const levelComplete =
+document.getElementById("levelComplete");
+
+const victory =
+document.getElementById("victory");
+
+const compliment =
+document.getElementById("compliment");
+
+const nextLevelText =
+document.getElementById("nextLevelText");
+
+const gameOverText =
+document.getElementById("gameOverText");
+
+const joystick =
+document.getElementById("joystick");
+
+const stick =
+document.getElementById("stick");
+
+
+/* =====================================
+   JOC
+===================================== */
+
+let level=1;
+
+let lives=3;
+
+let score=0;
+
+let playerX=100;
+
+let playerY=100;
+
+let enemyX=750;
+
+let enemyY=400;
+
+let keys={};
+
+let gameStarted=false;
+
+let levelWon=false;
+
+let invincible=false;
+
+let soundEnabled=true;
+
+
+/* =====================================
+   AUDIO GENERAT DE JOC
+===================================== */
+
+let audioContext=null;
+
+function initAudio(){
+
+    if(!audioContext){
+
+        audioContext=
+        new (
+            window.AudioContext ||
+            window.webkitAudioContext
+        )();
+
+    }
+
+}
+
+
+function playSound(
+    frequency,
+    duration,
+    type="sine"
+){
+
+    if(!soundEnabled) return;
+
+    initAudio();
+
+    const oscillator =
+    audioContext.createOscillator();
+
+    const gain =
+    audioContext.createGain();
+
+    oscillator.type=type;
+
+    oscillator.frequency.value=
+    frequency;
+
+    gain.gain.setValueAtTime(
+        0.08,
+        audioContext.currentTime
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        audioContext.currentTime+duration
+    );
+
+    oscillator.connect(gain);
+
+    gain.connect(
+        audioContext.destination
+    );
+
+    oscillator.start();
+
+    oscillator.stop(
+        audioContext.currentTime+
+        duration
+    );
+}
+
+
+function coinSound(){
+
+    playSound(700,.08,"square");
+
+    setTimeout(
+        ()=>playSound(1000,.08,"square"),
+        70
+    );
+
+}
+
+
+function hitSound(){
+
+    playSound(100,.3,"sawtooth");
+
+}
+
+
+function winSound(){
+
+    playSound(500,.12);
+
+    setTimeout(
+        ()=>playSound(700,.12),
+        120
+    );
+
+    setTimeout(
+        ()=>playSound(1000,.25),
+        240
+    );
+
+}
+
+
+function toggleSound(){
+
+    soundEnabled=!soundEnabled;
+
+    document.getElementById(
+        "soundButton"
+    ).textContent=
+    soundEnabled
+    ?"🔊"
+    :"🔇";
+
+}
+
+
+/* =====================================
+   TASTE
+===================================== */
+
+document.addEventListener(
+"keydown",
+e=>{
+    keys[e.key.toLowerCase()]=true;
+
+    initAudio();
+});
+
+
+document.addEventListener(
+"keyup",
+e=>{
+    keys[e.key.toLowerCase()]=false;
+});
+
+
+/* =====================================
+   COMPLIMENTE
+===================================== */
+
+const compliments=[
+
+"Excelent! 👏",
+"Bravo! 🔥",
+"Super! 😎",
+"Foarte bine! ⚡",
+"Devii din ce în ce mai bun! 💪",
+"Impresionant! 🏆",
+"Continuă tot așa! 🚀",
+"Strategie excelentă! 🧠",
+"Foarte rapid! ⚡",
+"Nivel terminat! 🏆",
+"Reflexe de campion! 👑",
+"Joci foarte bine! 🔥",
+"Continuă aventura! 🎮",
+"Încă un nivel terminat! ⭐",
+"Motanul nu te poate prinde! 😎",
+"Excelentă evadare! 👏",
+"Nu renunți niciodată! 💪",
+"Ești din ce în ce mai bun! 🚀",
+"Toate monedele! 🪙",
+"Adevărat campion! 🏆",
+"Provocare grea trecută! 🔥",
+"Strategie de campion! 🧠",
+"Pericol evitat! 😎",
+"Reflexe excelente! ⚡",
+"Ai ajuns departe! 🚀",
+"Ești foarte greu de prins! 🐭",
+"Foarte tare! 🎮",
+"Perfect! 🏆",
+"Aproape fără greșeală! ⭐",
+"Continuă! 🔥",
+"Ești pregătit pentru mai greu! 💪",
+"Poți să o faci! 🚀",
+"Nivel trecut ușor! 😎",
+"Control excelent! 🎮",
+"Motanul a rămas în urmă! 🔥",
+"Super joc! 🚀",
+"Foarte bun! 🏆",
+"Reflexe de profesionist! ⚡",
+"Următorul nivel te așteaptă! 🎮",
+"Expert! ⭐",
+"Obstacol depășit! 🔥",
+"Nu te poate opri nimeni! 💪",
+"Viteză incredibilă! 🏃",
+"Ce evadare! 😎",
+"Aproape de partea grea! 🚀",
+"Excelent! 🏆",
+"Continuă până la final! 🔥",
+"Ești foarte greu de prins! 😎",
+"Devii expert! 💪",
+"Foarte departe! ⭐",
+"Provocare serioasă trecută! 🏆",
+"Nervi de oțel! 😎",
+"Monede colectate! 🪙",
+"Strategie excelentă! 🧠",
+"Nivel dificil trecut! 🔥",
+"Aproape de jumătate! 🚀",
+"Nu încetini! 💪",
+"Reflexe incredibile! ⚡",
+"Devine greu! 🔥",
+"Nu ai fost prins! 🏆",
+"Supraviețuitor! 😎",
+"Foarte bun! 🔥",
+"Continuă spre 100! 🚀",
+"Provocare grea trecută! 💪",
+"Aproape de final! 🏆",
+"Joc perfect! ⭐",
+"Liga mare! 🏆",
+"Aproape expert! 😎",
+"Încă un nivel! 🎮",
+"Reflexe excelente! ⚡",
+"Continuă aventura! 🔥",
+"Provocare dificilă depășită! 💪",
+"Foarte aproape! 🚀",
+"Nivel trecut cu stil! 😎",
+"Foarte rapid! ⚡",
+"Incredibil de departe! 🏆",
+"Aproape nimeni nu ajunge aici! 🔥",
+"Campion! 👑",
+"Nivel greu trecut! 💪",
+"Nu renunți! ⭐",
+"Mai sunt puține! 🚀",
+"Zona expert! 🏆",
+"Provocare maximă! 🔥",
+"Și tot ai câștigat! 😎",
+"Profesional! ⚡",
+"Aproape de 100! 🔥",
+"Nivel extrem trecut! 💪",
+"Foarte puține au rămas! 🚀",
+"Aproape de final! 🏆",
+"Aproape legendă! 👑",
+"Nivelul 90! 🔥",
+"Mai sunt doar câteva! 💪",
+"Nivelurile finale! 😎",
+"Incredibil! ⚡",
+"Provocare extremă! 🏆",
+"Nu mai ai mult! 🚀",
+"Nivelul 97! 🔥",
+"Aproape ai terminat! 💪",
+"LEGENDĂ! 👑",
+"AI TERMINAT TOATE CELE 100 DE NIVELURI! 🏆"
+
+];
+
+
+/* =====================================
+   START
+===================================== */
+
+function startGame(){
+
+    initAudio();
+
+    if(
+        audioContext &&
+        audioContext.state==="suspended"
+    ){
+        audioContext.resume();
+    }
+
+    intro.style.display="none";
+
+    gameStarted=true;
+
+    startLevel();
+}
+
+
+/* =====================================
+   NIVEL
+===================================== */
+
+function startLevel(){
+
+    lives=3;
+
+    levelWon=false;
+
+    invincible=false;
+
+    playerX=100;
+
+    playerY=100;
+
+    enemyX=750;
+
+    enemyY=400;
+
+    player.style.left=
+    playerX+"px";
+
+    player.style.top=
+    playerY+"px";
+
+    enemy.style.left=
+    enemyX+"px";
+
+    enemy.style.top=
+    enemyY+"px";
+
+    gameOver.style.display="none";
+
+    levelComplete.style.display="none";
+
+    victory.style.display="none";
+
+    createCoins();
+
+    updateHUD();
+
+}
+
+
+/* =====================================
+   MONEDĂ
+===================================== */
+
+function createCoins(){
+
+    document
+    .querySelectorAll(".coin")
+    .forEach(
+        c=>c.remove()
+    );
+
+    const count=
+    Math.min(
+        3+Math.floor(level/8),
+        12
+    );
+
+
+    for(
+        let i=0;
+        i<count;
+        i++
+    ){
+
+        const coin=
+        document.createElement("div");
+
+        coin.className="coin";
+
+
+        const x=
+        40+
+        Math.random()*
+        (game.clientWidth-80);
+
+
+        const y=
+        120+
+        Math.random()*
+        (game.clientHeight-220);
+
+
+        coin.style.left=
+        x+"px";
+
+        coin.style.top=
+        y+"px";
+
+
+        game.appendChild(coin);
+    }
+
+}
+
+
+/* =====================================
+   MIȘCARE
+===================================== */
+
+let joystickX=0;
+
+let joystickY=0;
+
+
+function movePlayer(){
+
+    let dx=0;
+
+    let dy=0;
+
+
+    if(keys["w"]||keys["arrowup"])
+        dy-=1;
+
+    if(keys["s"]||keys["arrowdown"])
+        dy+=1;
+
+    if(keys["a"]||keys["arrowleft"])
+        dx-=1;
+
+    if(keys["d"]||keys["arrowright"])
+        dx+=1;
+
+
+    dx+=joystickX;
+
+    dy+=joystickY;
+
+
+    const length=
+    Math.sqrt(
+        dx*dx+dy*dy
+    );
+
+
+    if(length>0){
+
+        dx/=Math.max(1,length);
+
+        dy/=Math.max(1,length);
+
+
+        const speed=
+        4.5+
+        Math.min(level*.01,1.5);
+
+
+        playerX+=
+        dx*speed;
+
+        playerY+=
+        dy*speed;
+    }
+
+
+    playerX=
+    Math.max(
+        5,
+        Math.min(
+            game.clientWidth-80,
+            playerX
+        )
+    );
+
+
+    playerY=
+    Math.max(
+        55,
+        Math.min(
+            game.clientHeight-100,
+            playerY
+        )
+    );
+
+
+    player.style.left=
+    playerX+"px";
+
+    player.style.top=
+    playerY+"px";
+
+}
+
+
+/* =====================================
+   MOTAN
+===================================== */
+
+function moveEnemy(){
+
+    const dx=
+    playerX-enemyX;
+
+    const dy=
+    playerY-enemyY;
+
+
+    const distance=
+    Math.sqrt(
+        dx*dx+dy*dy
+    );
+
+
+    const speed=
+    Math.min(
+        1+
+        level*.045,
+        6
+    );
+
+
+    if(distance>0){
+
+        enemyX+=
+        dx/distance*speed;
+
+        enemyY+=
+        dy/distance*speed;
+    }
+
+
+    enemy.style.left=
+    enemyX+"px";
+
+    enemy.style.top=
+    enemyY+"px";
+
+}
+
+
+/* =====================================
+   COLIZIUNE
+===================================== */
+
+function checkCollision(){
+
+    const dx=
+    playerX-enemyX;
+
+    const dy=
+    playerY-enemyY;
+
+
+    const distance=
+    Math.sqrt(
+        dx*dx+dy*dy
+    );
+
+
+    if(
+        distance<53 &&
+        !invincible
+    ){
+
+        lives--;
+
+        hitSound();
+
+        invincible=true;
+
+        enemyX=
+        game.clientWidth-100;
+
+        enemyY=
+        game.clientHeight-120;
+
+        player.classList.add("hit");
+
+
+        setTimeout(
+            ()=>{
+                invincible=false;
+                player.classList.remove("hit");
+            },
+            1800
+        );
+
+    }
+
+}
+
+
+/* =====================================
+   COLECTARE
+===================================== */
+
+function collectCoins(){
+
+    const coins=
+    document.querySelectorAll(".coin");
+
+
+    coins.forEach(
+    coin=>{
+
+        const x=
+        parseFloat(
+            coin.style.left
+        );
+
+        const y=
+        parseFloat(
+            coin.style.top
+        );
+
+
+        const dx=
+        playerX-x;
+
+        const dy=
+        playerY-y;
+
+
+        const distance=
+        Math.sqrt(
+            dx*dx+
+            dy*dy
+        );
+
+
+        if(distance<45){
+
+            coin.remove();
+
+            score+=10;
+
+            coinSound();
+        }
+
+    });
+
+
+    if(
+        document.querySelectorAll(".coin").length===0 &&
+        !levelWon
+    ){
+
+        winLevel();
+    }
+
+}
+
+
+/* =====================================
+   CÂȘTIG
+===================================== */
+
+function winLevel(){
+
+    levelWon=true;
+
+    score+=100;
+
+    winSound();
+
+
+    if(level>=100){
+
+        victory.style.display="flex";
+
+        return;
+    }
+
+
+    levelComplete.style.display="flex";
+
+
+    compliment.textContent=
+    compliments[
+        Math.min(
+            level-1,
+            compliments.length-1
+        )
+    ];
+
+
+    nextLevelText.textContent=
+    "Nivel "+
+    level+
+    " / 100";
+
+
+}
+
+
+/* =====================================
+   NEXT
+===================================== */
+
+function nextLevel(){
+
+    if(level<100){
+
+        level++;
+
+        startLevel();
+
+    }
+
+}
+
+
+/* =====================================
+   GAME OVER
+===================================== */
+
+function checkGameOver(){
+
+    if(
+        lives<=0 &&
+        !levelWon
+    ){
+
+        gameOver.style.display="flex";
+
+        gameOverText.innerHTML=
+        "Te-a prins motanul!<br><br>"+
+        "Nivel: "+
+        level+
+        "/100<br>"+
+        "Scor: "+
+        score;
+
+    }
+
+}
+
+
+/* =====================================
+   RESTART
+===================================== */
+
+function restartLevel(){
+
+    startLevel();
+
+}
+
+
+/* =====================================
+   HUD
+===================================== */
+
+function updateHUD(){
+
+    let hearts="";
+
+
+    for(
+        let i=0;
+        i<3;
+        i++
+    ){
+
+        hearts+=
+        i<lives
+        ?"❤️ "
+        :"🖤 ";
+    }
+
+
+    hud.innerHTML=
+    hearts+
+    " | NIVEL "+
+    level+"/100"+
+    " | 🪙 "+
+    score;
+
+}
+
+
+/* =====================================
+   JOYSTICK TELEFON
+===================================== */
+
+let joystickActive=false;
+
+
+function joystickMove(clientX,clientY){
+
+    const rect=
+    joystick.getBoundingClientRect();
+
+
+    const centerX=
+    rect.left+
+    rect.width/2;
+
+    const centerY=
+    rect.top+
+    rect.height/2;
+
+
+    let dx=
+    clientX-centerX;
+
+    let dy=
+    clientY-centerY;
+
+
+    const max=
+    40;
+
+
+    const distance=
+    Math.sqrt(
+        dx*dx+dy*dy
+    );
+
+
+    if(distance>max){
+
+        dx=
+        dx/distance*max;
+
+        dy=
+        dy/distance*max;
+    }
+
+
+    stick.style.left=
+    (37+dx)+"px";
+
+    stick.style.top=
+    (37+dy)+"px";
+
+
+    joystickX=
+    dx/max;
+
+    joystickY=
+    dy/max;
+
+}
+
+function joystickReset(){
+
+    joystickActive=false;
+
+    joystickX=0;
+
+    joystickY=0;
+
+    stick.style.left="37px";
+
+    stick.style.top="37px";
+
+}
+
+
+joystick.addEventListener(
+"touchstart",
+e=>{
+
+    joystickActive=true;
+
+    initAudio();
+
+    const t=e.touches[0];
+
+    joystickMove(
+        t.clientX,
+        t.clientY
+    );
+
+},
+{passive:false}
+);
+
+
+joystick.addEventListener(
+"touchmove",
+e=>{
+
+    if(!joystickActive)return;
+
+    e.preventDefault();
+
+    const t=e.touches[0];
+
+    joystickMove(
+        t.clientX,
+        t.clientY
+    );
+
+},
+{passive:false}
+);
+
+
+joystick.addEventListener(
+"touchend",
+joystickReset
+);
+
+
+joystick.addEventListener(
+"touchcancel",
+joystickReset
+);
+
+
+/* =====================================
+   LOOP
+===================================== */
+
+function gameLoop(){
+
+    if(
+        gameStarted &&
+        lives>0 &&
+        !levelWon
+    ){
+
+        movePlayer();
+
+        moveEnemy();
+
+        checkCollision();
+
+        collectCoins();
+
+    }
+
+
+    checkGameOver();
+
+    updateHUD();
+
+
+    requestAnimationFrame(
+        gameLoop
+    );
+
+}
+
+
+gameLoop();
+
+</script>
+
+</body>
+</html>
